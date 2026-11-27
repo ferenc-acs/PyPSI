@@ -1,16 +1,6 @@
-# PyPSI Package Layout
+# `pypsi` Package Layout
 
-This folder contains the Python implementation of PSI Theory. The structure below reflects what is implemented today and what is planned next.
-
-## Subpackages
-- `core/`: Core PSI structures (Neuron, Synapse, Schema, Coordinate).
-- `needs/`: Need tanks, motivators, motives, and motive selection.
-- `emotion/`: Emotional modulation (`EmotionalState`) derived from arousal.
-- `action/`: Action schemas and the action library.
-- `perception/`: Perception system and sensory memory.
-- `environment/`: Grid-based island world and percept definitions.
-- `memory/`: Reserved for protocol/unified memory and decay (not implemented yet).
-- `gui/`: Reserved for a Pygame UI module (not implemented yet).
-
-## Top-Level Exports
-- `__init__.py` re-exports key classes for convenience (needs, emotion, core structures, and environment types).
+- `pypsi._core_rs`: Compiled Rust (`PyO3`) extension (`rust/src/{graph,percept,search,lib}.rs`).
+- `pypsi.reality`: Parsers (`loader.py`), `.bmp` sprite/contour compositor (`bitmaps.py`), and stateful island labyrinth simulation (`world.py`).
+- `pypsi.engine`: 7-motive & 29-station motivational regulator (`motivation.py`), 14-muscle Bézier face & sagittal EEG mapper (`face_eeg.py`), and Rasmussen behavioral loop (`session.py`).
+- `pypsi.web`: FastAPI + WebSocket backend (`app.py`) and zero-Node Vanilla ES + HTML5 Canvas frontend (`static/`).

@@ -1,44 +1,20 @@
-# PyPsiCode - Current Status Report
+# PyPsiCode — Implementation Status
 
-**Updated:** 2026-02-24  
-**Status:** Phase 1 complete; Phase 2 partially implemented
-
----
-
-## ✅ Implemented
-
-### Core + Needs
-- **Core structures** (`src/pypsi/core/structures.py`): Neuron, Synapse, Schema, Coordinate
-- **Need tanks** (`src/pypsi/needs/tanks.py`): all six needs, depletion/satisfy, Bedarf, critical thresholds
-- **Spike (U-signal) mechanism** (`NeedTank.spike`): forces a need to critical (tested)
-
-### Motivation
-- **Motivators** (`src/pypsi/needs/motivators.py`): logarithmic pressure accumulation and decay
-- **Motive selection**: Expectation × Value via `Motivselektor` (tested)
-
-### Emotion (Partial)
-- **Emotional modulation** (`src/pypsi/emotion/modulation.py`): arousal-driven resolution/selection thresholds (tested)
-
-### Action, Perception, Environment
-- **Action schemas** (`src/pypsi/action/schemas.py`): move/eat/drink/rest/explore + action library
-- **Perception system** (`src/pypsi/perception/system.py`): percept generation and sensory memory
-- **Environment** (`src/pypsi/environment/island.py`): grid-based island world with resources
-- **Pygame demo** (`examples/simple_island.py`)
-
-### Tests
-- Coverage for core structures, needs (including spike), motivators (log pressure), action, perception, and environment.
- - Phase 2 summary archived at `docs/archive/PHASE2_SUMMARY.md`.
+**Updated:** 2026-11-28  
+**Branch:** `feat/delphi-web-port`  
+**Status:** Complete 1:1 Web-Based Python + Rust Port of `Psi 4.9.1.200` (Oct 2003)
 
 ---
 
-## ⚠️ Not Yet Implemented / Partial
-- **Protocol (unified memory) + decay**: no `src/pypsi/memory` implementation yet
-- **Conditional association search / planning**: not implemented
-- **Emotion signal systems** (B/U, E/IE, L) beyond modulation state
-- **GUI module** (`src/pypsi/gui`): directory exists but no Pygame UI module yet
+## Ported Delphi Subsystems
 
----
-
-**Repository:** `~/clawd-projects/psi-code/PyPsiCode/`  
-**Research:** `~/clawd-projects/psi-theory/`  
-**NotebookLM Answers:** `~/clawd/PSI-NOTEBOOKLM-ANSWERS.md`
+| Original Delphi Unit(s) | New Python / Rust Module | Status |
+| :--- | :--- | :--- |
+| `UStrukturen.Pas` (Neural net, 10 axons, `Decay`, `Junction`, `ReInforceRetro`, `KZG[0..7]`) | `rust/src/graph.rs` | ✅ Complete |
+| `UPercept.Pas` (Spiral saccadic scan, `Hor2..Adi2`, `HyPercept`, `CheckSchema`) | `rust/src/percept.rs` | ✅ Complete |
+| `UPSIMain.Pas` (`Association`, `Confirmation`, `Planen`, operator recall, `EpiKomp`) | `rust/src/search.rs` + `src/pypsi/engine/session.py` | ✅ Complete |
+| `UStrukturen.Pas` & `UPSIMain.Pas` (7 needs, modulators, 29 `KompBest` stations) | `src/pypsi/engine/motivation.py` | ✅ Complete |
+| `UAction.pas` (`Aggress`, `Regress`, `SingularLocoMot`, `SingularManipul`, `Consum`) | `src/pypsi/engine/session.py` | ✅ Complete |
+| `UPsiServer.pas`, `UPsiClient.pas`, `UBitmaps.pas` (`Insel`, `InselIII`, `Kanal`) | `src/pypsi/reality/{loader,bitmaps,world}.py` | ✅ Complete |
+| `UFace.Pas`, `UFEmotionen.pas`, `UFEEG.pas` (8 emotions, 14 muscles, sagittal EEG) | `src/pypsi/engine/face_eeg.py` + `static/js/face_canvas.js` | ✅ Complete |
+| `UFPsi.pas`, `UFSituation.pas`, `UFAction.pas`, `UFUmgebung.pas`, `UFNetMon.pas`, `UFValChange.pas`, `UFMemo.pas`, `USound.Pas` | `src/pypsi/web/` (FastAPI + WebSocket + HTML5 Canvas + Web Audio, DE/EN UI) | ✅ Complete |

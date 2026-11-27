@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ψ PSI 4.9 — Prof. Dr. Dietrich Dörner (Web Port)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Classic Delphi-inspired Top Command Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="psi-glyph">Ψ</span>
+      <div>
+        <div class="brand-title" data-i18n="app_title">PSI 4.9.1 — Dörner &amp; Gerdes (Uni Bamberg, 2003)</div>
+        <div class="brand-sub" id="statusLine">InselIII · Takt 0 · Alter 0</div>
+      </div>
+    </div>
+
+    <div class="toolbar-group">
+      <label class="ctrl-label">
+        <span data-i18n="lbl_reality">Realität</span>
+        <select id="selectReality"></select>
+      </label>
+      <label class="ctrl-label">
+        <span data-i18n="lbl_personality">Persönlichkeit</span>
+        <select id="selectPersonality"></select>
+      </label>
+      <label class="ctrl-label">
+        <span>Seed</span>
+        <input id="inputSeed" type="number" value="2" min="1" max="99999" class="seed-input" />
+      </label>
+      <button id="btnReset" class="btn" data-i18n="btn_reset">Neu laden</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btnPlay" class="btn btn-primary" data-i18n="btn_start">▶ Start</button>
+      <button id="btnStep" class="btn" data-i18n="btn_step">⏭ Takt</button>
+      <button id="btnFF" class="btn" title="+50 Takte" data-i18n="btn_ff">⏩ +50</button>
+      <label class="ctrl-label">
+        <span data-i18n="lbl_speed">Tempo</span>
+        <select id="selectSpeed">
+          <option value="1.0" data-i18n="spd_normal">Normal (1×)</option>
+          <option value="3.0" selected data-i18n="spd_fast">Schnell (3×)</option>
+          <option value="8.0" data-i18n="spd_faster">Schneller (8×)</option>
+          <option value="20.0" data-i18n="spd_max">Labor-Turbo (20×)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="toolbar-group">
+      <label class="chk-label" title="UPercept.Pas: Sakkadische Sprünge als rote Punkte">
+        <input type="checkbox" id="chkSaccades" checked />
+        <span data-i18n="opt_saccades">Sakkaden</span>
+      </label>
+      <label class="chk-label" title="UFace.Pas: 14 Gesichtsmuskeln einblenden">
+        <input type="checkbox" id="chkFibers" />
+        <span data-i18n="opt_fibers">Muskeln</span>
+      </label>
+      <label class="chk-label" title="USound.Pas: Sprachausgabe &amp; Objektgeräusche (.wav)">
+        <input type="checkbox" id="chkAudio" checked />
+        <span data-i18n="opt_audio">Ton</span>
+      </label>
+      <div class="segmented" id="layoutToggle">
+        <button class="seg-btn active" data-layout="work" data-i18n="view_work">Arbeitsansicht</button>
+        <button class="seg-btn" data-layout="demo" data-i18n="view_demo">Demo</button>
+      </div>
+      <div class="segmented" id="langToggle">
+        <button class="seg-btn active" data-lang="de">DE</button>
+        <button class="seg-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Multi-Window Scientific Workspace -->
+  <main id="workspace" class="workspace layout-work">
+    <!-- Left Column: Motive, Emotionen, Modulationen -->
+    <section class="col col-telemetry">
+      <!-- Window 1: Motive (UFMotive) -->
+      <article class="win-card" id="winMotive">
+        <div class="win-titlebar">
+          <span class="win-title" data-i18n="win_motive">Motive (Bedürfnisse)</span>
+          <span class="badge" id="badgeActualMotive">nilMotiv</span>
+        </div>
+        <div class="win-body">
+          <div id="motiveBars" class="bars-grid"></div>
+          <canvas id="chartMotives" width="380" height="105" class="strip-canvas"></canvas>
+          <div class="mini-counters">
+            <span>Nukleotide: <strong id="valNukleo">5</strong> / 104</span>
+            <span>Exitus: <strong id="valExitus">0</strong></span>
+            <span>Neuronen: <strong id="valNeurons">0</strong></span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Window 2: Emotionen (UFEmotionen) -->
+      <article class="win-card work-only" id="winEmotionen">
+        <div class="win-titlebar">
+          <span class="win-title" data-i18n="win_emotions">Emotionen</span>
+          <span class="win-hint">UFace.Pas</span>
+        </div>
+        <div class="win-body">
+          <div id="emotionBars" class="bars-grid compact"></div>
+          <canvas id="chartEmotions" width="380" height="95" class="strip-canvas"></canvas>
+        </div>
+      </article>
+
+      <!-- Window 3: Modulationen & Aktionstendenzen (UFModulationen) -->
+      <article class="win-card" id="winModulationen">
+        <div class="win-titlebar">
+          <span class="win-title" data-i18n="win_modulators">Modulationen &amp; Tendenzen</span>
+          <span class="win-hint">ARaS / ResLev / STh</span>
+        </div>
+        <div class="win-body">
+          <div id="modulatorBars" class="bars-grid compact"></div>
+          <canvas id="chartModulators" width="380" height="85" class="strip-canvas"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Center Column: Situation, Face, Action + Umgebung -->
+    <section class="col col-stage">
+      <div class="stage-top-row">
+        <!-- Window 4: Situation (UFSituation) -->
+        <article class="win-card work-only" id="winSituation">
+          <div class="win-titlebar">
+            <span class="win-title" data-i18n="win_situation">Situation (Aufmerksamkeit)</span>
+            <span class="win-hint" id="lblSitName">Haselwald</span>
+          </div>
+          <div class="win-body center-canvas-wrap">
+            <canvas id="canvasSituation" width="160" height="160" class="scene-canvas" title="Klick: Annäherung / Rückzug"></canvas>
+            <div class="canvas-caption" data-i18n="cap_situation">Klick auf Objekt: Aggression / Regression</div>
+          </div>
+        </article>
+
+        <!-- Window 5: Face (UFFace) -->
+        <article class="win-card" id="winFace">
+          <div class="win-titlebar">
+            <span class="win-title" data-i18n="win_face">Psis Gesicht (14 Muskeln)</span>
+            <span class="win-hint" id="lblPhase">Orientierung</span>
+          </div>
+          <div class="win-body center-canvas-wrap">
+            <canvas id="canvasFace" width="220" height="220" class="face-canvas"></canvas>
+            <div class="canvas-caption" id="lblLastAction">Bereit</div>
+          </div>
+        </article>
+
+        <!-- Window 6: Action (UFAction) -->
+        <article class="win-card" id="winAction">
+          <div class="win-titlebar">
+            <span class="win-title" data-i18n="win_action">Action (Privates Sichtfeld)</span>
+            <span class="win-hint" id="lblObjName">-</span>
+          </div>
+          <div class="win-body center-canvas-wrap">
+            <canvas id="canvasAction" width="160" height="160" class="scene-canvas"></canvas>
+            <div class="canvas-caption" id="lblGoals" data-i18n="cap_no_goals">Ziele: –</div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Window 7: Umgebung (UFUmgebung) -->
+      <article class="win-card flex-grow-card" id="winUmgebung">
+        <div class="win-titlebar">
+          <span class="win-title" data-i18n="win_umgebung">Umgebung (Labyrinthwelt)</span>
+          <div class="compass-bar" id="compassBar">
+            <button data-dir="NW">NW</button>
+            <button data-dir="N">N</button>
+            <button data-dir="NO">NO</button>
+            <button data-dir="W">W</button>
+            <button data-dir="O">O</button>
+            <button data-dir="SW">SW</button>
+            <button data-dir="S">S</button>
+            <button data-dir="SO">SO</button>
+          </div>
+        </div>
+        <div class="win-body map-wrap">
+          <canvas id="canvasUmgebung" width="640" height="420" class="map-canvas"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Right Column: EEG / NetMon / ValChange + Memo -->
+    <section class="col col-inspectors work-only">
+      <!-- Window 8: Tabbed Deep Inspectors (UFEEG / UFNetMon / UFValChange) -->
+      <article class="win-card" id="winInspectors">
+        <div class="win-titlebar inspector-tabs">
+          <button class="tab-btn active" data-tab="eeg">EEG (Gehirn)</button>
+          <button class="tab-btn" data-tab="netmon">NetMon (Schemata)</button>
+          <button class="tab-btn" data-tab="valchange">ValChange (Parameter)</button>
+        </div>
+        <div class="win-body inspector-body">
+          <!-- Tab A: Sagittal Brain EEG -->
+          <div class="tab-pane active" id="pane-eeg">
+            <canvas id="canvasEEG" width="420" height="290" class="eeg-canvas"></canvas>
+            <div class="eeg-legend">
+              <span><i style="background:#fff"></i>Occipital (Sensory)</span>
+              <span><i style="background:#ff0"></i>Motor</span>
+              <span><i style="background:#f0f"></i>Hypothalamus (Need)</span>
+              <span><i style="background:#0f0"></i>Cortex (Protocol)</span>
+              <span><i style="background:#0ff"></i>ShortTerm</span>
+            </div>
+          </div>
+
+          <!-- Tab B: NetMon Quad Explorer + Mental Contour Image -->
+          <div class="tab-pane" id="pane-netmon">
+            <div class="netmon-toolbar">
+              <input id="netSearchInput" type="text" placeholder="Neuron / Objekt suchen (z.B. Hasel, ShortTerm0)..." />
+              <button id="btnNetSearch" class="btn btn-sm" data-i18n="btn_search">Suche</button>
+              <button id="btnNetKzg0" class="btn btn-sm" title="Aktueller Protokollkopf">KZG[0]</button>
+            </div>
+            <div id="netSearchResults" class="net-search-results"></div>
+            <div class="netmon-split">
+              <div>
+                <div class="net-node-header" id="netNodeHeader">ShortTerm0</div>
+                <canvas id="canvasNetQuad" width="205" height="175" class="net-canvas" title="Klick auf Kreis zum Navigieren"></canvas>
+              </div>
+              <div>
+                <div class="net-node-header" data-i18n="lbl_mental_img">Mentales Konturbild (pb2)</div>
+                <canvas id="canvasNetMental" width="185" height="175" class="net-canvas mental-canvas"></canvas>
+              </div>
+            </div>
+            <div id="netAxonList" class="net-axon-list"></div>
+          </div>
+
+          <!-- Tab C: ValChange Live Personality & Memory Studio -->
+          <div class="tab-pane" id="pane-valchange">
+            <div id="valChangeContainer" class="valchange-grid"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Window 9: Memo & Protokoll (UFMemo) -->
+      <article class="win-card flex-grow-card" id="winMemo">
+        <div class="win-titlebar">
+          <span class="win-title" data-i18n="win_memo">Memo (Verhaltensprotokoll)</span>
+          <div class="export-links">
+            <a href="/api/export/motive" target="_blank">Motive.csv</a>
+            <a href="/api/export/emotionen" target="_blank">Emo.csv</a>
+            <a href="/api/export/protokoll" target="_blank">.prt</a>
+          </div>
+        </div>
+        <div class="win-body memo-body">
+          <div class="stats-strip" id="statsStrip"></div>
+          <div id="memoList" class="memo-list"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
