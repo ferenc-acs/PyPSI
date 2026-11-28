@@ -1,6 +1,6 @@
 [package]
 name = "psi_core_rs"
-version = "0.2.0"
+version = "1.0.0"
 edition = "2021"
 description = "High-performance Rust neural graph, saccadic HyPercept scanner, and protocol search core for PyPSI"
 

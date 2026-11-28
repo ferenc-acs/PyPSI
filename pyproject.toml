@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pypsi"
-version = "0.2.0"
+version = "1.0.0"
 description = "Web-based Python + Rust port of Prof. Dr. Dietrich Dörner's classic Borland Delphi PSI simulation (Psi 4.9.1.200)"
 readme = "README.md"
 requires-python = ">=3.12"
